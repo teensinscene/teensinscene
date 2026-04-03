@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — TIS</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    body { background: var(--white); margin: 0; }
+
+    .admin-back {
+      position: fixed; top: 1rem; left: 1rem; z-index: 100;
+      background: var(--crimson); color: white; border: none;
+      border-radius: 50px; padding: 0.5rem 1.2rem;
+      font-family: var(--font-body); font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: background 0.2s;
+    }
+    .admin-back:hover { background: var(--crimson-dark); }
+
+    .admin-header {
+      background: var(--white);
+      padding: 2rem 1rem 1.5rem;
+      text-align: center;
+      border-bottom: 2px solid var(--blush);
+    }
+    .admin-cursive {
+      font-family: var(--font-cursive);
+      font-size: clamp(3rem, 10vw, 5.5rem);
+      color: var(--crimson);
+      display: block;
+      line-height: 1.3;
+      clip-path: inset(0 100% 0 0);
+      animation: revealLeft 1.6s cubic-bezier(0.4,0,0.2,1) 0.2s forwards;
+    }
+    @keyframes revealLeft { to { clip-path: inset(0 0% 0 0); } }
+
+    .admin-subheader {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0.8rem; padding: 1rem 1rem 1.2rem;
+      background: var(--white);
+    }
+    .admin-cherry-single {
+      font-size: 2.8rem; display: inline-block;
+      animation: floatCherry 4s ease-in-out infinite; line-height: 1;
+    }
+    .admin-cherry-single:last-child { animation-delay: 0.5s; }
+    @keyframes floatCherry { 0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-8px) rotate(5deg);} }
+
+    .admin-panel-text {
+      font-family: var(--font-bold);
+      font-size: clamp(2rem, 7vw, 4rem);
+      color: var(--crimson); letter-spacing: 4px; line-height: 1;
+    }
+
+    /* 
+      GRID LAYOUT matching image exactly:
+      Col1: Archisha(r1), Pulkit(r2), Arijit(r3)
+      Col2: [Ivika spans r1-r2 centered], [Aviral spans r2-r3 centered]
+      Col3: [Pavani spans r1-r2 centered], [Vania spans r2-r3 centered]
+      Col4: Shragvi(r1), Rehanshi(r2), Ruhani(r3)
+      Middle bottom: copyright
+    */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      grid-template-rows: 1fr 1fr 1fr;
+      gap: 0.6rem;
+      padding: 1rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      align-items: center;
+    }
+
+    /* Col 1 */
+    .card-archisha { grid-column: 1; grid-row: 1; }
+    .card-pulkit   { grid-column: 1; grid-row: 2; }
+    .card-arijit   { grid-column: 1; grid-row: 3; }
+
+    /* Col 2 — Ivika vertically centered between r1-r2, Aviral between r2-r3 */
+    .card-ivika    { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+    .card-aviral   { grid-column: 2; grid-row: 2 / 4; align-self: center; }
+
+    /* Col 3 — Pavani vertically centered between r1-r2, Vania between r2-r3 */
+    .card-pavani   { grid-column: 3; grid-row: 1 / 3; align-self: center; }
+    .card-vania    { grid-column: 3; grid-row: 2 / 4; align-self: center; }
+
+    /* Col 4 */
+    .card-shragvi  { grid-column: 4; grid-row: 1; }
+    .card-rehanshi   { grid-column: 4; grid-row: 2; }
+    .card-ruhani     { grid-column: 4; grid-row: 3; }
+
+    /* Copyright in center bottom */
+    .admin-copyright {
+      grid-column: 2 / 4;
+      grid-row: 3;
+      display: flex; align-items: flex-end; justify-content: center;
+      padding-bottom: 0.5rem;
+      font-family: var(--font-display);
+      font-size: clamp(0.8rem, 2vw, 1.1rem);
+      font-weight: 600; color: var(--black);
+      z-index: 2;
+    }
+
+    /* MEMBER CARD */
+    .member-card {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 0.3rem;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    /* VIDEO */
+    .video-player {
+      width: 100%; background: #000; border-radius: 3px;
+      overflow: hidden; position: relative; aspect-ratio: 16/10;
+      cursor: pointer; transition: transform 0.2s;
+    }
+    .video-player:hover { transform: scale(1.02); }
+    .video-thumb-placeholder { width: 100%; height: 100%; background: #111; display: block; }
+    .video-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .play-btn {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -60%);
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,0.18); border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.5);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .video-player:hover .play-btn { background: rgba(255,255,255,0.32); }
+    .play-btn::after {
+      content: ''; display: block; width: 0; height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 10px solid white;
+      margin-left: 2px;
+    }
+
+    .video-controls {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: rgba(0,0,0,0.8); padding: 3px 5px 2px;
+      display: flex; align-items: center; gap: 3px;
+    }
+    .ctrl-btn { color: white; font-size: 0.45rem; opacity: 0.85; cursor: pointer; }
+    .progress-bar {
+      flex: 1; height: 2px; background: rgba(255,255,255,0.2);
+      border-radius: 2px; position: relative; margin: 0 2px;
+    }
+    .progress-fill {
+      height: 100%; background: var(--crimson); border-radius: 2px;
+      width: 35%; position: relative;
+    }
+    .progress-fill::after {
+      content: ''; position: absolute; right: -3px; top: -2px;
+      width: 5px; height: 5px; background: var(--crimson); border-radius: 50%;
+    }
+    .ctrl-time { font-size: 0.42rem; color: rgba(255,255,255,0.7); white-space: nowrap; }
+    .ctrl-gear { font-size: 0.45rem; opacity: 0.7; cursor: pointer; color: white; }
+
+    .member-handle {
+      font-family: var(--font-display);
+      font-size: clamp(0.55rem, 1.5vw, 0.82rem);
+      color: var(--crimson); font-weight: 700;
+      text-align: center; line-height: 1.2;
+      text-decoration: none; transition: opacity 0.2s;
+    }
+    .member-handle:hover { opacity: 0.7; text-decoration: underline; }
+
+    .member-role-label {
+      font-family: var(--font-display);
+      font-size: clamp(0.5rem, 1.3vw, 0.75rem);
+      color: var(--black); text-align: center;
+      font-weight: 600; line-height: 1.2;
+    }
+
+    /* mobile */
+    @media (max-width: 600px) {
+      .admin-grid { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
+      .card-archisha,.card-pulkit,.card-arijit,
+      .card-ivika,.card-aviral,.card-pavani,
+      .card-vania,.card-shragvi,.card-rehanshi,.card-ruhani {
+        grid-column: auto; grid-row: auto;
+      }
+      .admin-copyright { grid-column: 1 / 3; grid-row: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="/" class="admin-back">← Back</a>
+
+  <div class="admin-header">
+    <span class="admin-cursive">Teens In Scene</span>
+  </div>
+
+  <div class="admin-subheader">
+    <span class="admin-cherry-single">🍒</span>
+    <span class="admin-panel-text">ADMIN PANEL</span>
+    <span class="admin-cherry-single">🍒</span>
+  </div>
+
+  <div class="admin-grid">
+
+    <!-- COL 1 -->
+    <div class="member-card card-archisha">
+      <div class="video-player">
+        <div class="video-thumb-placeholder"></div>
+        <div class="play-btn"></div>
+        <div class="video-controls">
+          <span class="ctrl-btn">⏮</span><span class="ctrl-btn">▶</span><span class="ctrl-btn">⏭</span><span class="ctrl-btn">🔈</span>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+          <span class="ctrl-time">03:47 / 10:00</span><span class="ctrl-gear">⚙</span>
+        </div>
+      </div>
+      <a class="member-handle" href="https://instagram.com/archishawarma" target="_blank">@archishawarma</a>
+      <p class="member-role-label">Founder &amp; Captain</p>
+    </div>
+
+    <div class="member-card card-pulkit">
+      <div class="video-player">
+        <div class="video-thumb-placeholder"></div>
+        <div class="play-btn"></div>
+        <div class="video-controls">
+          <span class="ctrl-btn">⏮</span><span class="ctrl-btn">▶</span><span class="ctrl-btn">⏭</span><span class="ctrl-btn">🔈</span>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+          <span class="ctrl-time">03:47 / 10:00</span><span class="ctrl-gear">⚙</span>
+        </div>
+      </div>
+      <a class="member-handle" href="https://instagram.com/impulkit_7" target="_blank">@impulkit_7</a>
+      <p class="member-role-label">Vice Captain</p>
+    </div>
+
+    <div class="member-card card-arijit">
+      <div class="video-player">
+        <div class="video-thumb-placeholder"></div>
+        <div class="play-btn"></div>
+        <div class="video-controls">
+          <span class="ctrl-btn">⏮</span><span class="ctrl-btn">▶</span><span class="ctrl-btn">⏭</span><span class="ctrl-btn">🔈</span>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+          <span class="ctrl-time">03:47 / 10:00</span><span class="ctrl-gear">⚙</span>
+        </div>
+      </div>
+      <a class="member-handle" href="https://instagram.com/_.autiztic._.panda._" target="_blank">@_.autiztic._.panda._</a>
+      <p class="member-role-label">Science Communications Lead</p>
+    </div>
+
+    <!-- COL 2 — Ivika between r1-r2, Aviral between r2-r3 -->
+    <div class="member-card card-ivika">
+      <div class="video-player">
+        <div class="video-thumb-placeholder"></div>
+        <div class="play-btn"></div>
+        <div class="video-controls">
+          <span class="ctrl-btn">⏮</span><span class="ctrl-btn">▶</span><span class="ctrl-btn">⏭</span><span class="ctrl-btn">🔈</span>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+          <span class="ctrl-time">03:47 / 10:00</span><span class="ctrl-gear">⚙</span>
+        </div>
+      </div>
+      <a class="member-handle" href="https://instagram.com/ivika_j" target="_blank">@ivika_j</a>
+      <p class="member-role-label">Product &amp; Tech Manager</p>
+    </div>
+
+    <div class="member-card card-aviral">
+      <div class="video-player">
+        <div class="video-thumb-placeholder"></div>
+        <div class="play-btn"></div>
+        <div class="video-controls">
+          <span class="ctrl-btn">⏮</span><span class="ctrl-btn">▶</span><span class="ctrl-btn">⏭</span><span class="ctrl-btn">🔈</span>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+          <span class="ctrl-time">03:47 / 10:00</span><span class="ctrl-gear">⚙</span>
+        </div>
+      </div>
+      <a class="member-handle" href="https://instagram.com/just_aviral_" target="_blank">@just_aviral__</a>
+      <p class="member-role-label">AI Manager</p>
+    </div>
+
+    <!-- COL 3 — Pavani between r1-r2, Vania between r2-r3 -->
+    <div class="member-card card-pavani">
+      <div class="video-player">
+        <div class="video-thumb-placeholder"></div>
+        <div class="play-btn"></div>
+        <div class="video-controls">
+          <span class="ctrl-btn">⏮</span><span class="ctrl-btn">▶</span><span class="ctrl-btn">⏭</span><span class="ctrl-btn">🔈</span>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+          <span class="ctrl-time">03:47 / 10:00</span><span class="ctrl-gear">⚙</span>
+        </div>
+      </div>
+      <a class="member-handle" href="https://instagram.com/pavani_prabhakar2211" target="_blank">@pavani_prabhakar2211</a>
+      <p class="member-role-label">Visual Structures Lead</p>
+    </div>
+
+    <div class="member-card card-vania">
+      <div class="video-player">
+        <div class="video-thumb-placeholder"></div>
+        <div class="play-btn"></div>
+        <div class="video-controls">
+          <span class="ctrl-btn">⏮</span><span class="ctrl-btn">▶</span><span class="ctrl-btn">⏭</span><span class="ctrl-btn">🔈</span>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+          <span class="ctrl-time">03:47 / 10:00</span><span class="ctrl-gear">⚙</span>
+        </div>
+      </div>
+      <a class="member-handle" href="https://instagram.com/vaniaislulu" target="_blank">@vaniaislulu</a>
+      <p class="member-role-label">Project &amp; Design Lead</p>
+    </div>
+
+    <!-- COL 4 -->
+    <div class="member-card card-shragvi">
+      <div class="video-player">
+        <div class="video-thumb-placeholder"></div>
+        <div class="play-btn"></div>
+        <div class="video-controls">
+          <span class="ctrl-btn">⏮</span><span class="ctrl-btn">▶</span><span class="ctrl-btn">⏭</span><span class="ctrl-btn">🔈</span>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+          <span class="ctrl-time">03:47 / 10:00</span><span class="ctrl-gear">⚙</span>
+        </div>
+      </div>
+      <a class="member-handle" href="https://instagram.com/kaleshi.nhicookedhaibhai_" target="_blank">@kaleshi.nhicookedhaibhai_</a>
+      <p class="member-role-label">Wellness &amp; Therapy Lead</p>
+    </div>
+
+    <div class="member-card card-rehanshi">
+      <div class="video-player">
+        <div class="video-thumb-placeholder"></div>
+        <div class="play-btn"></div>
+        <div class="video-controls">
+          <span class="ctrl-btn">⏮</span><span class="ctrl-btn">▶</span><span class="ctrl-btn">⏭</span><span class="ctrl-btn">🔈</span>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+          <span class="ctrl-time">03:47 / 10:00</span><span class="ctrl-gear">⚙</span>
+        </div>
+      </div>
+      <a class="member-handle" href="https://instagram.com/ruhanshi_4236" target="_blank">@ruhanshi_4236</a>
+      <p class="member-role-label">Career Councelling Lead</p>
+    </div>
+
+    <div class="member-card card-ruhani">
+      <div class="video-player">
+        <div class="video-thumb-placeholder"></div>
+        <div class="play-btn"></div>
+        <div class="video-controls">
+          <span class="ctrl-btn">⏮</span><span class="ctrl-btn">▶</span><span class="ctrl-btn">⏭</span><span class="ctrl-btn">🔈</span>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+          <span class="ctrl-time">03:47 / 10:00</span><span class="ctrl-gear">⚙</span>
+        </div>
+      </div>
+      <a class="member-handle" href="https://instagram.com/praninlove2011" target="_blank">@praninlove2011</a>
+      <p class="member-role-label">Research &amp; Marketing Lead</p>
+    </div>

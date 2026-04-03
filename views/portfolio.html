@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — TIS</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo">TIS<span>Teens in Scene</span></a>
+  <button class="hamburger"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu">
+  <a href="/">Home</a><a href="/admin">Admin Panel</a><a href="/portfolio">Our Projects</a><a href="/contact">Contact</a>
+</div>
+
+<div class="page-hero" data-title="PORTFOLIO"></div>
+  <span class="section-label">💌PROJECTS💌</span>
+  <h1 class="section-title">Our <em>Portfolio</em></h1>
+  <p style="color:#666;font-size:0.95rem;line-height:1.7;max-width:400px;">(idk what to write here lmao)</p>
+</div>
+
+<section style="padding-bottom:0;">
+  <div class="pill-row fade-up" id="filters">
+    <button class="pill" id="btn-all" onclick="filter('all',this)" style="cursor:pointer;background:var(--crimson);color:var(--white);border-color:var(--crimson);">All</button>
+    <button class="pill" onclick="filter('design',this)" style="cursor:pointer;">Digital Walls</button>
+    <button class="pill" onclick="filter('event',this)" style="cursor:pointer;">xyz</button>
+    <button class="pill" onclick="filter('zine',this)" style="cursor:pointer;">xyz</button>
+  </div>
+</section>
+
+<section>
+  <div class="portfolio-grid" id="portfolio-grid">
+    <div class="portfolio-item" data-cat="design"><div class="portfolio-placeholder">#1 Project</div><div class="portfolio-overlay"><h3>Digital Wall</h3><p>LGBTQ rights &amp; Trans Bill</p></div></div>
+  </div>
+</section>
+
+<div class="quote-band">
+  <blockquote>""If I can do it then why can't you?""</blockquote>
+</div>
+
+<section style="text-align:center;background:var(--cream);">
+  <span class="section-label fade-up">💌Connections💌</span>
+  <h2 class="section-title fade-up">Submit Your <em>Work</em></h2>
+  <p class="fade-up" style="color:#666;font-size:0.95rem;line-height:1.7;max-width:340px;margin:0 auto 1.5rem;">Submit your work to get feautured!🍒💌</p>
+  <a href="/contact" class="btn btn-primary fade-up">Get in Touch</a>
+</section>
+
+<footer>
+  <span class="footer-logo">TIS</span>
+  <span class="footer-tagline">Teens in Scene</span>
+  <nav class="footer-nav">
+    <a href="/">Home</a><a href="/admin">Admin Panel</a><a href="/portfolio">Our Projects</a><a href="/contact">Contact</a>
+  </nav>
+  <div class="footer-socials">
+  <a href="https://instagram.com/teensinscene" class="social-pill" target="_blank">Instagram @teensinscene</a>
+  </div>
+  <p class="footer-copy">© 2026 Teens in Scene</p>
+</footer>
+<script src="/script.js"></script>
+<script>
+function filter(cat, btn) {
+  document.querySelectorAll('#filters .pill').forEach(p => { p.style.background='var(--blush-light)'; p.style.color='var(--crimson)'; p.style.borderColor='var(--blush)'; });
+  btn.style.background='var(--crimson)'; btn.style.color='var(--white)'; btn.style.borderColor='var(--crimson)';
+  document.querySelectorAll('.portfolio-item').forEach(item => { item.style.display = (cat==='all'||item.dataset.cat===cat) ? 'block' : 'none'; });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIS — Teens in Scene</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      overflow-x: hidden;
+      background: #f0eded;
+    }
+
+    /* FULL PAGE HERO */
+    .hero {
+      width: 100vw;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 0;
+      background: #ede8e4;
+    }
+
+    /* PAPER CRUMPLE TEXTURE — SVG filter applied via canvas-like layering */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        repeating-linear-gradient(
+          102deg,
+          transparent 0px,
+          transparent 180px,
+          rgba(255,255,255,0.07) 180px,
+          rgba(255,255,255,0.07) 181px
+        ),
+        repeating-linear-gradient(
+          168deg,
+          transparent 0px,
+          transparent 220px,
+          rgba(0,0,0,0.03) 220px,
+          rgba(0,0,0,0.03) 221px
+        ),
+        repeating-linear-gradient(
+          78deg,
+          transparent 0px,
+          transparent 300px,
+          rgba(255,255,255,0.05) 300px,
+          rgba(255,255,255,0.05) 301px
+        );
+      background-color: #ede8e4;
+      filter: contrast(1.04) brightness(0.98);
+    }
+
+    /* SVG noise/crumple layer */
+    .paper-texture {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 1;
+    }
+
+    /* RED DIAGONAL STRIPE — thick, tilted, like a paint stroke */
+    .hero-stripe {
+      position: absolute;
+      width: 160%;
+      height: 110px;
+      top: 48%;
+      left: -30%;
+      transform: rotate(-6deg);
+      z-index: 4;
+      opacity: 1;
+      background: #8B0000;
+      border-radius: 4px;
+      /* rough paint brush edges */
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='110'%3E%3Cfilter id='rough'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.02 0.15' numOctaves='4' seed='3' result='noise'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='noise' scale='12' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Crect width='1400' height='110' fill='%238B0000' filter='url(%23rough)'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='110'%3E%3Cfilter id='rough'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.02 0.15' numOctaves='4' seed='3' result='noise'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='noise' scale='12' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Crect width='1400' height='110' fill='%238B0000' filter='url(%23rough)'/%3E%3C/svg%3E");
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+      filter: url(#paintEdge);
+    }
+
+    /* BRUSH STROKE RIGHT & SMEAR */
+    .brush-right {
+      position: absolute;
+      right: -20px;
+      top: 32%;
+      width: 280px;
+      height: 80px;
+      z-index: 3;
+      background: #8B0000;
+      border-radius: 60% 40% 55% 45% / 40% 55% 45% 60%;
+      opacity: 0.88;
+      transform: rotate(-3deg) skewX(-8deg);
+      filter: url(#paintSmear);
+    }
+
+    .brush-smear {
+      position: absolute;
+      right: 30px;
+      bottom: 18%;
+      width: 160px;
+      height: 50px;
+      z-index: 3;
+      background: #7a0000;
+      border-radius: 50% 50% 60% 40% / 40% 60% 40% 60%;
+      opacity: 0.75;
+      transform: rotate(-2deg) skewX(-12deg);
+      filter: url(#paintSmear);
+    }
+
+    /* TOP NAV — spread across top corners */
+    .hero-nav {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 1.6rem 2.5rem 0;
+      pointer-events: none;
+    }
+
+    .hero-nav .nav-left,
+    .hero-nav .nav-right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      pointer-events: all;
+    }
+    .hero-nav .nav-left { align-items: flex-start; }
+    .hero-nav .nav-right { align-items: flex-end; }
+    .hero-nav .nav-center { flex: 1; }
+
+    .hero-nav a {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 3px;
+      color: #1A0505;
+      text-decoration: none;
+      pointer-events: all;
+      transition: color 0.2s;
+      line-height: 1;
+    }
+    .hero-nav a:hover { color: #8B0000; }
+
+    /* MOBILE NAV */
+    .hero-hamburger {
+      display: none;
+      position: fixed; top: 1.2rem; right: 1.5rem; z-index: 1001;
+      flex-direction: column; gap: 5px;
+      cursor: pointer; background: none; border: none; padding: 4px;
+    }
+    .hero-hamburger span {
+      display: block; width: 26px; height: 2.5px;
+      background: #8B0000; border-radius: 2px; transition: all 0.3s ease;
+    }
+    .hero-hamburger.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    .hero-hamburger.open span:nth-child(2) { opacity: 0; }
+    .hero-hamburger.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+    .mobile-menu {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: #8B0000; z-index: 999;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2.5rem;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .mobile-menu.open { transform: translateX(0); }
+    .mobile-menu a {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem; color: #FFFAFA;
+      text-decoration: none; letter-spacing: 3px;
+    }
+
+    @media (max-width: 650px) {
+      .hero-nav { display: none; }
+      .hero-hamburger { display: flex; }
+    }
+
+    /* CHERRIES LEFT */
+    .cherry-group-left {
+      position: absolute;
+      left: -10px;
+      top: 28%;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      pointer-events: none;
+    }
+
+    .cherry-big {
+      font-size: 7rem;
+      line-height: 1;
+      animation: floatC 5s ease-in-out infinite;
+      filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.25));
+    }
+
+    .cherry-small {
+      font-size: 4.5rem;
+      line-height: 1;
+      margin-left: 30px;
+      margin-top: -10px;
+      animation: floatC 5s ease-in-out infinite 1s;
+      filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+    }
+
+    @keyframes floatC {
+      0%,100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-14px) rotate(4deg); }
+    }
+
+    /* CHERRIES RIGHT */
+    .cherry-group-right {
+      position: absolute;
+      right: -15px;
+      top: 2%;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0;
+      pointer-events: none;
+    }
+
+    .cherry-right-big {
+      font-size: 8rem;
+      line-height: 1;
+      animation: floatC 5s ease-in-out infinite 0.5s;
+      filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.3));
+    }
+
+    .cherry-right-small {
+      font-size: 5rem;
+      line-height: 1;
+      margin-right: 20px;
+      animation: floatC 5s ease-in-out infinite 1.5s;
+      filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+    }
+
+    /* MAIN CONTENT */
+    .hero-content {
+      position: relative;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      padding-top: 5rem;
+    }
+
+    /* CURSIVE */
+    .cursive-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3rem, 10vw, 6rem);
+      color: #8B0000;
+      line-height: 1.4;
+      padding-top: 0.3em;
+      display: block;
+      clip-path: inset(0 100% 0 0);
+      animation: revealLeft 2s cubic-bezier(0.4,0,0.2,1) 0.3s forwards;
+    }
+    @keyframes revealLeft { to { clip-path: inset(0 0% 0 0); } }
+
+    /* BIG TIS */
+    .hero-tis-big {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(7rem, 26vw, 14rem);
+      color: #8B0000;
+      letter-spacing: 10px;
+      line-height: 0.85;
+      margin-top: -0.05em;
+      animation: fadeUp 0.5s 0.3s ease both;
+      text-shadow: 2px 4px 16px rgba(139,0,0,0.18);
+    }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+    /* POLAROID */
+    .polaroid-wrap {
+      position: relative;
+      z-index: 9;
+      margin-top: 0.5rem;
+      animation: fadeUp 0.7s 0.5s ease both;
+    }
+
+    .polaroid {
+      background: white;
+      padding: 10px 10px 38px;
+      box-shadow: 6px 10px 40px rgba(0,0,0,0.22), 0 2px 8px rgba(0,0,0,0.1);
+      border-radius: 2px;
+      transform: rotate(-4deg);
+      width: clamp(180px, 35vw, 280px);
+      transition: transform 0.3s ease;
+      position: relative;
+      top: 30px;
+    }
+    .polaroid:hover { transform: rotate(0deg) scale(1.03); }
+
+    .polaroid {
+      background: white;
+      padding: 10px 10px 38px;
+      box-shadow: 6px 10px 40px rgba(0,0,0,0.22), 0 2px 8px rgba(0,0,0,0.1);
+      border-radius: 2px;
+      transform: rotate(-4deg);
+      width: clamp(180px, 35vw, 280px);
+      transition: transform 0.3s ease;
+      position: relative;
+      top: 30px;
+    }
+    .polaroid:hover { transform: rotate(0deg) scale(1.03); }
+
+    .polaroid {
+      background: white;
+      padding: 10px 10px 38px;
+      box-shadow: 6px 10px 40px rgba(0,0,0,0.22), 0 2px 8px rgba(0,0,0,0.1);
+      border-radius: 2px;
+      transform: rotate(-4deg);
+      width: clamp(180px, 35vw, 280px);
+      transition: transform 0.3s ease;
+    }
+    .polaroid:hover { transform: rotate(-2deg) scale(1.03); }
+
+    .polaroid-img {
+      width: 100%;
+      aspect-ratio: 1;
+      background: #8B0000;
+      border-radius: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* TIS logo SVG-like shape in polaroid */
+    .polaroid-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+      height: 100%;
+      padding-bottom: 12%;
+      gap: 4px;
+    }
+
+    .p-tis-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.8rem, 6vw, 2.8rem);
+      color: white;
+      letter-spacing: 4px;
+      line-height: 1;
+    }
+
+    .p-sub-text {
+      font-size: clamp(0.4rem, 1.2vw, 0.6rem);
+      color: rgba(255,255,255,0.75);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .polaroid-caption {
+      margin-top: 10px;
+      text-align: left;
+      padding: 0 2px;
+    }
+    .polaroid-caption .cap-title {
+      font-family: 'DM Sans', sans-serif;
+      font-size: clamp(0.75rem, 2.5vw, 1rem);
+      font-weight: 600;
+      color: #1A0505;
+      line-height: 1.2;
+    }
+    .polaroid-caption .cap-sub {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.55rem, 1.8vw, 0.72rem);
+      color: #555;
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    /* CTA BUTTON */
+    .hero-cta {
+      position: relative;
+      z-index: 10;
+      margin-top: 1.5rem;
+      animation: fadeUp 0.7s 0.9s ease both;
+      padding-bottom: 2rem;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      padding: 1rem 3rem;
+      border-radius: 50px;
+      background: #8B0000;
+      color: white;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+    .btn-primary:hover {
+      background: #5C0000;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(139,0,0,0.35);
+    }
+  </style>
+</head>
+<body>
+
+<!-- PAPER TEXTURE SVG -->
+<svg class="paper-texture" style="position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;" xmlns="http://www.w3.org/2000/svg">
+  <filter id="paper">
+    <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="8" stitchTiles="stitch" result="noise"/>
+    <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise"/>
+    <feBlend in="SourceGraphic" in2="grayNoise" mode="multiply" result="blend"/>
+    <feComposite in="blend" in2="SourceGraphic" operator="in"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#paper)" opacity="0.09"/>
+  <!-- diagonal crumple lines -->
+  <line x1="0" y1="200" x2="1500" y2="350" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+  <line x1="0" y1="420" x2="1500" y2="280" stroke="rgba(0,0,0,0.04)" stroke-width="1"/>
+  <line x1="200" y1="0" x2="400" y2="900" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <line x1="800" y1="0" x2="600" y2="900" stroke="rgba(0,0,0,0.03)" stroke-width="1.5"/>
+  <line x1="0" y1="600" x2="1500" y2="500" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+</svg>
+
+<!-- MOBILE -->
+<button class="hero-hamburger" id="heroHamburger">
+  <span></span><span></span><span></span>
+</button>
+<div class="mobile-menu" id="heroMobileMenu">
+  <a href="/">Home</a>
+  <a href="/about">About</a>
+  <a href="/portfolio">Portfolio</a>
+  <a href="/contact">Contact</a>
+  <a href="/admin">Team</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+<svg width="0" height="0" style="position:absolute;">
+ <defs>
+    <filter id="paintEdge" x="-5%" y="-30%" width="110%" height="160%">
+    <feTurbulence type="turbulence" baseFrequency="0.025 0.18" numOctaves="4" seed="5" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="paintSmear" x="-5%" y="-40%" width="110%" height="180%">
+    <feTurbulence type="turbulence" baseFrequency="0.03 0.2" numOctaves="3" seed="8" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    </defs>
+  </svg>
+  <!-- decorative -->
+  <div class="hero-stripe"></div>
+  <div class="brush-right"></div>
+  <div class="brush-smear"></div>
+
+  <!-- cherries left -->
+  <div class="cherry-group-left">
+    <span class="cherry-big">🍒</span>
+    <span class="cherry-small">🍒</span>
+  </div>
+
+  <!-- cherries right -->
+  <div class="cherry-group-right">
+    <span class="cherry-right-big">🍒</span>
+    <span class="cherry-right-small">🍒</span>
+  </div>
+
+  <!-- content -->
+  <div class="hero-content">
+    <span class="cursive-title">Teens In Scene</span>
+    <div class="hero-tis-big">TIS</div>
+
+    <div class="polaroid-wrap">
+      <div class="polaroid">
+        <div class="polaroid-img">
+          <img src="/tis-logo.png" alt="TIS Logo" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        </div>
+        <div class="polaroid-caption">
+          <p class="cap-title">Teens in Scene</p>
+          <p class="cap-sub">Follow the right path for their dream</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-cta">
+      <a href="/portfolio" class="btn-primary">Our Projects</a>
+    </div>
+  </div>
+</section>
+
+<!-- REST OF PAGE -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span>Research</span><span class="dot">✦</span><span>Tech &amp; Programming</span><span class="dot">✦</span><span>Design &amp; Fashion</span><span class="dot">✦</span><span>Career Council &amp; Therapy</span><span class="dot">✦</span><span>Tutoring</span><span class="dot">✦</span><span>Skill Showcasing</span><span class="dot">✦</span><span>Teens In Scene</span><span class="dot">✦</span>
+    <span>Research</span><span class="dot">✦</span><span>Tech &amp; Programming</span><span class="dot">✦</span><span>Design &amp; Fashion</span><span class="dot">✦</span><span>Career Council &amp; Therapy</span><span class="dot">✦</span><span>Tutoring</span><span class="dot">✦</span><span>Skill Showcasing</span><span class="dot">✦</span><span>Teens In Scene</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<section>
+  <span class="section-label fade-up">💌About us💌</span>
+  <h2 class="section-title fade-up">Who are <em>we?</em></h2>
+  <p class="fade-up" style="color:#666;font-size:0.95rem;line-height:1.7;max-width:400px;">We are a Digital Community for teens where everything is about you, your goals, your passion, your journey, your emotional ride and so much more!🍒</p>
+  <div class="card-grid"></div>
+</section>
+
+<div class="ticker-wrap" style="background:var(--black);">
+  <div class="ticker-track" style="animation-direction:reverse;">
+    <span>Research</span><span class="dot" style="color:#B22222;">✦</span><span>Tech &amp; Programming</span><span class="dot" style="color:#B22222;">✦</span><span>Design &amp; Fashion</span><span class="dot" style="color:#B22222;">✦</span><span>Career Council &amp; Therapy</span><span class="dot" style="color:#B22222;">✦</span><span>Tutoring</span></span class="dot" style="color:#B22222;">✦</span><span>Skill Showcasing</span><span class="dot" style="color:#B22222;">✦</span><span>Teens In Scene</span><span class="dot" style="color:#B22222;"
+    <span>Research</span><span class="dot" style="color:#B22222;">✦</span><span>Tech &amp; Programming</span><span class="dot" style="color:#B22222;">✦</span><span>Design &amp; Fashion</span><span class="dot" style="color:#B22222;">✦</span><span>Career Council &amp; Therapy</span><span class="dot" style="color:#B22222;">✦</span><span>Tutoring</span></span class="dot" style="color:#B22222;">✦</span><span>Skill Showcasing</span><span class="dot" style="color:#B22222;">✦</span><span>Teens In Scene</span><span class="dot" style="color:#B22222;"
+    <span>Research</span><span class="dot" style="color:#B22222;">✦</span><span>Tech &amp; Programming</span><span class="dot" style="color:#B22222;">✦</span><span>Design &amp; Fashion</span><span class="dot" style="color:#B22222;">✦</span><span>Career Council &amp; Therapy</span><span class="dot" style="color:#B22222;">✦</span><span>Tutoring</span></span class="dot" style="color:#B22222;">✦</span><span>Skill Showcasing</span><span class="dot" style="color:#B22222;">✦</span><span>Teens In Scene</span><span class="dot" style="color:#B22222;"
+  </div>
+</div>
+
+<section style="background:var(--cream);text-align:center;">
+  <h2 class="section-title fade-up">"If I can do it then<em> why can't you?"</h2>
+  <p class="fade-up" style="color:#666;font-size:0.95rem;line-height:1.7;max-width:360px;margin:0 auto 1.5rem;">Opinions • Tech • Therapy • Science • Arts</p>
+  <a href="/admin" class="btn btn-primary fade-up">Admin Panel</a>
+</section>
+
+<footer>
+  <span class="footer-logo">TIS</span>
+  <span class="footer-tagline">Teens in Scene</span>
+  <nav class="footer-nav">
+    <a href="/">Home</a><a href="/admin">Admin Panel</a><a href="/portfolio">Our Projects</a><a href="/contact">Contact</a>
+  </nav>
+  <div class="footer-socials">
+  <a href="https://instagram.com/teensinscene" class="social-pill" target="_blank">Instagram @teensinscene</a>
+  </div>
+  <p class="footer-copy">© 2026 Teens in Scene</p>
+</footer>
+
+<script src="/script.js"></script>
+<script>
+  const hb = document.getElementById('heroHamburger');
+  const mm = document.getElementById('heroMobileMenu');
+  hb.addEventListener('click', () => {
+    hb.classList.toggle('open');
+    mm.classList.toggle('open');
+    document.body.style.overflow = mm.classList.contains('open') ? 'hidden' : '';
+  });
+  mm.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    hb.classList.remove('open');
+    mm.classList.remove('open');
+    document.body.style.overflow = '';
+  }));
+</script>
+</body>
+</html>
